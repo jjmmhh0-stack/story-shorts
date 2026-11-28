@@ -23,7 +23,7 @@ def get_duration(filename):
     cmd = ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", filename]
     return float(subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout)
 
-def split_3lines(text, max_chars=14):
+def split_3lines(text, max_chars=15):
     clean = " ".join(clean_str(text).split())
     words, lines, current = clean.split(" "), [], ""
     for w in words:
@@ -83,13 +83,13 @@ async def main():
 
     vf_parts = []
     for prefix, txt, st, et, col in blocks:
-        l1, l2, l3 = split_3lines(txt, 14)
+        l1, l2, l3 = split_3lines(txt, 15)
         write_line(f"{prefix}_1.txt", l1)
         write_line(f"{prefix}_2.txt", l2)
         write_line(f"{prefix}_3.txt", l3)
-        vf_parts.append(f"drawtext=fontfile={font_ko}:textfile={prefix}_1.txt:fontcolor={col}:fontsize=68:borderw=7:bordercolor=black:x=(w-text_w)/2:y=760:enable='between(t,{st},{et})'")
-        vf_parts.append(f"drawtext=fontfile={font_ko}:textfile={prefix}_2.txt:fontcolor={col}:fontsize=68:borderw=7:bordercolor=black:x=(w-text_w)/2:y=855:enable='between(t,{st},{et})'")
-        vf_parts.append(f"drawtext=fontfile={font_ko}:textfile={prefix}_3.txt:fontcolor={col}:fontsize=68:borderw=7:bordercolor=black:x=(w-text_w)/2:y=950:enable='between(t,{st},{et})'")
+        vf_parts.append(f"drawtext=fontfile={font_ko}:textfile={prefix}_1.txt:fontcolor={col}:fontsize=64:borderw=7:bordercolor=black:x=(w-text_w)/2:y=760:enable='between(t,{st},{et})'")
+        vf_parts.append(f"drawtext=fontfile={font_ko}:textfile={prefix}_2.txt:fontcolor={col}:fontsize=64:borderw=7:bordercolor=black:x=(w-text_w)/2:y=850:enable='between(t,{st},{et})'")
+        vf_parts.append(f"drawtext=fontfile={font_ko}:textfile={prefix}_3.txt:fontcolor={col}:fontsize=64:borderw=7:bordercolor=black:x=(w-text_w)/2:y=940:enable='between(t,{st},{et})'")
 
     vf = ",".join(vf_parts)
     subprocess.run(["ffmpeg", "-y", "-loop", "1", "-i", "final_bg.jpg", "-i", "full_audio.mp3", "-vf", vf, "-t", f"{total_dur}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", "output.mp4"], check=True)
