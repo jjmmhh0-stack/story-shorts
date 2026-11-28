@@ -1,0 +1,29 @@
+name: Render Story Shorts
+on:
+  repository_dispatch:
+    types: [make-shorts]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-nanum
+          pip install edge-tts pillow requests
+      - name: Generate video
+        env:
+          SHORTS_TITLE: ${{ github.event.client_payload.title }}
+          SHORTS_HOOK: ${{ github.event.client_payload.hook }}
+          SHORTS_S1: ${{ github.event.client_payload.s1 }}
+          SHORTS_S2: ${{ github.event.client_payload.s2 }}
+          SHORTS_S3: ${{ github.event.client_payload.s3 }}
+          SHORTS_TWIST: ${{ github.event.client_payload.twist }}
+        run: python make_shorts.py
+      - name: Send to Make.com Webhook
+        run: |
+          curl -X POST "${{ github.event.client_payload.webhook_url }}" \
+            -F "title=${{ github.event.client_payload.title }}" \
+            -F "row_number=${{ github.event.client_payload.row_number }}" \
+            -F "video=@output.mp4;type=video/mp4"
