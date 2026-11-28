@@ -25,18 +25,26 @@ def get_duration(filename):
 
 def split_3lines(text, max_chars=15):
     clean = " ".join(clean_str(text).split())
-    words, lines, current = clean.split(" "), [], ""
+    words = clean.split(" ")
+    l1, l2, l3 = "", "", ""
+    step = 1
     for w in words:
-        if len(current) + len(w) + 1 <= max_chars:
-            current = (current + " " + w).strip()
+        if step == 1:
+            cand = (l1 + " " + w).strip()
+            if len(cand) <= max_chars:
+                l1 = cand
+            else:
+                step = 2
+                l2 = w
+        elif step == 2:
+            cand = (l2 + " " + w).strip()
+            if len(cand) <= max_chars:
+                l2 = cand
+            else:
+                step = 3
+                l3 = w
         else:
-            if current: lines.append(current)
-            current = w
-            if len(lines) >= 3: break
-    if current and len(lines) < 3: lines.append(current)
-    l1 = clean_str(lines) if len(lines) > 0 else ""
-    l2 = clean_str(lines) if len(lines) > 1 else ""
-    l3 = clean_str(lines) if len(lines) > 2 else ""
+            l3 = (l3 + " " + w).strip()
     return l1, l2, l3
 
 def write_line(filename, text):
@@ -87,9 +95,9 @@ async def main():
         write_line(f"{prefix}_1.txt", l1)
         write_line(f"{prefix}_2.txt", l2)
         write_line(f"{prefix}_3.txt", l3)
-        vf_parts.append(f"drawtext=fontfile={font_ko}:textfile={prefix}_1.txt:fontcolor={col}:fontsize=64:borderw=7:bordercolor=black:x=(w-text_w)/2:y=760:enable='between(t,{st},{et})'")
-        vf_parts.append(f"drawtext=fontfile={font_ko}:textfile={prefix}_2.txt:fontcolor={col}:fontsize=64:borderw=7:bordercolor=black:x=(w-text_w)/2:y=850:enable='between(t,{st},{et})'")
-        vf_parts.append(f"drawtext=fontfile={font_ko}:textfile={prefix}_3.txt:fontcolor={col}:fontsize=64:borderw=7:bordercolor=black:x=(w-text_w)/2:y=940:enable='between(t,{st},{et})'")
+        vf_parts.append(f"drawtext=fontfile={font_ko}:textfile={prefix}_1.txt:fontcolor={col}:fontsize=58:borderw=7:bordercolor=black:x=(w-text_w)/2:y=780:enable='between(t,{st},{et})'")
+        vf_parts.append(f"drawtext=fontfile={font_ko}:textfile={prefix}_2.txt:fontcolor={col}:fontsize=58:borderw=7:bordercolor=black:x=(w-text_w)/2:y=865:enable='between(t,{st},{et})'")
+        vf_parts.append(f"drawtext=fontfile={font_ko}:textfile={prefix}_3.txt:fontcolor={col}:fontsize=58:borderw=7:bordercolor=black:x=(w-text_w)/2:y=950:enable='between(t,{st},{et})'")
 
     vf = ",".join(vf_parts)
     subprocess.run(["ffmpeg", "-y", "-loop", "1", "-i", "final_bg.jpg", "-i", "full_audio.mp3", "-vf", vf, "-t", f"{total_dur}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", "output.mp4"], check=True)
