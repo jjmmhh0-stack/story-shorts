@@ -12,7 +12,7 @@ S2 = clean_str(os.environ.get("SHORTS_S2", "처음엔 길고양이라 생각했�
 S3 = clean_str(os.environ.get("SHORTS_S3", "결국 수상함을 느끼고 몰래 거실에 카메라를 설치했죠"))
 TWIST = clean_str(os.environ.get("SHORTS_TWIST", "영상 속엔 천장 환기구에서 내려오는 낯선 남자가 찍혀 있었습니다"))
 
-VOICE_STORY = "ko-KR-JiMinNeural"
+VOICE_STORY = "ko-KR-SunHiNeural"
 
 async def generate_tts(text, voice, raw_file, final_file, rate="+15%", end_pad=0.15):
     await edge_tts.Communicate(text, voice, rate=rate, volume="+12%").save(raw_file)
